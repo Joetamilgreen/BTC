@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <path
+        android:fillColor="#F7931A"
+        android:pathData="M32,2 A30,30 0 1,0 32,62 A30,30 0 1,0 32,2 Z" />
+
+    <!-- Top and bottom vertical bars of the Bitcoin symbol -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27.5,12 H30.5 V18.5 H27.5 Z M33.5,12 H36.5 V18.5 H33.5 Z M27.5,45.5 H30.5 V52 H27.5 Z M33.5,45.5 H36.5 V52 H33.5 Z" />
+
+    <!-- Outer B silhouette (API 21+ compatible without fillType=evenOdd) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21.5,18 H35.5 C40.8,18 44.2,20.8 44.2,25 C44.2,28.1 42.3,30.2 39.4,31.2 C43,32.1 45.2,34.8 45.2,38.5 C45.2,43.2 41.4,46 35.8,46 H21.5 V42 H24 V22 H21.5 Z" />
+
+    <!-- Inner B counters filled with circle orange -->
+    <path
+        android:fillColor="#F7931A"
+        android:pathData="M28.2,22 V29 H34.5 C37.5,29 39.2,27.6 39.2,25.5 C39.2,23.4 37.5,22 34.5,22 Z M28.2,33 V42 H35.2 C38.5,42 40.3,40.3 40.3,37.5 C40.3,34.7 38.5,33 35.2,33 Z" />
+</vector>

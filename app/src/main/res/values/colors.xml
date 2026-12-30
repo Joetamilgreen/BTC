@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tv_bg">#0E0E11</color>
+    <color name="tv_surface">#16161B</color>
+    <color name="tv_surface_elevated">#1E1E25</color>
+    <color name="tv_border">#2C2C35</color>
+    <color name="btc_orange">#F7931A</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#9CA3AF</color>
+    <color name="badge_green_bg">#1E4620</color>
+    <color name="badge_green_fg">#4ADE80</color>
+    <color name="badge_red_bg">#4C1D1D</color>
+    <color name="badge_red_fg">#F87171</color>
+    <color name="badge_amber_bg">#452D11</color>
+    <color name="badge_amber_fg">#FBBF24</color>
+    <color name="badge_neutral_bg">#27272A</color>
+    <color name="badge_neutral_fg">#A1A1AA</color>
+</resources>

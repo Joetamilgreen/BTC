@@ -1,0 +1,837 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mainScroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tv_bg"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:descendantFocusability="afterDescendants"
+        android:orientation="vertical"
+        android:paddingStart="36dp"
+        android:paddingTop="22dp"
+        android:paddingEnd="36dp"
+        android:paddingBottom="26dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_bitcoin" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/text_primary"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_subtitle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvLivePreview"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_status_card"
+                android:fontFeatureSettings="tnum"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp"
+                android:text="BTC $--,---"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Live Status Panel -->
+        <LinearLayout
+            style="@style/TvSettingGroupCard"
+            android:layout_marginTop="14dp">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Live Status (Delta Exchange India Public API)" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Overlay Permission"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/badgeOverlay"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:paddingStart="9dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="3dp"
+                        android:text="CHECKING"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Battery Optimization"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/badgeBattery"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:paddingStart="9dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="3dp"
+                        android:text="CHECKING"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Active Delta Feed"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/badgeSource"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:paddingStart="9dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="3dp"
+                        android:text="IDLE"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Connection State"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/badgeConnection"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:paddingStart="9dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="9dp"
+                        android:paddingBottom="3dp"
+                        android:text="DISCONNECTED"
+                        android:textSize="11.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Permission & Always-On Launch Actions -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnOverlayPermission"
+                style="@style/TvActionButton"
+                android:layout_marginEnd="10dp"
+                android:text="Open Overlay Settings" />
+
+            <TextView
+                android:id="@+id/btnBatteryExemption"
+                style="@style/TvActionButton"
+                android:layout_marginEnd="10dp"
+                android:text="Request Battery Exemption" />
+
+            <TextView
+                android:id="@+id/btnNotificationPermission"
+                style="@style/TvActionButton"
+                android:layout_marginEnd="10dp"
+                android:text="Grant Notification Access" />
+
+            <TextView
+                android:id="@+id/btnLaunchAod"
+                style="@style/TvActionButton"
+                android:text="Always-On Display" />
+        </LinearLayout>
+
+        <!-- Master Toggle -->
+        <LinearLayout
+            android:id="@+id/rowMasterToggle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_tv_row_selector"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Floating Ticker"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Display live Delta BTCUSD, 1m chart &amp; options overlay over TV video"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvMasterStatus"
+                android:layout_width="68dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="OFF"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Auto-Start on Boot -->
+        <LinearLayout
+            android:id="@+id/rowAutoStart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tv_row_selector"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Auto-Start on Boot"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Automatically launch overlay when TV powers on"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvAutoStartStatus"
+                android:layout_width="68dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="OFF"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Options Watchlist Section -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Options Watchlist (OTM BTC Calls / Puts)"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Track live Buying Rate (best_ask) and seller Entry Price diff"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11.5sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/btnAddOption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_tv_button_selector"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingStart="14dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="14dp"
+                    android:paddingBottom="8dp"
+                    android:text="+ Add New Option"
+                    android:textColor="@color/tv_button_text"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvWatchlistEmpty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="No BTC options added. Select '+ Add New Option' to track OTM Calls or Puts."
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:id="@+id/watchlistContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Show 1m Candle Chart -->
+        <LinearLayout
+            android:id="@+id/rowShowChart"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tv_row_selector"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show 1m Candle Chart"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Render live native Canvas 1-minute BTCUSD candlesticks inside overlay"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvShowChartStatus"
+                android:layout_width="68dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="ON"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Chart Background Style -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Chart Background Style" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipChartBgTransparent"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Full Transparent (0%)" />
+
+                <TextView
+                    android:id="@+id/chipChartBgSemi"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Semi-Transparent (45%)" />
+
+                <TextView
+                    android:id="@+id/chipChartBgSolid"
+                    style="@style/TvOptionChip"
+                    android:text="Solid Dark (85%)" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Chart Size -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Chart Size" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipChartSizeSmall"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Small (160×65)" />
+
+                <TextView
+                    android:id="@+id/chipChartSizeMedium"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Medium (220×95)" />
+
+                <TextView
+                    android:id="@+id/chipChartSizeLarge"
+                    style="@style/TvOptionChip"
+                    android:text="Large (300×135)" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Corner Position -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Corner Position" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipCornerTopRight"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Top-Right" />
+
+                <TextView
+                    android:id="@+id/chipCornerTopLeft"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Top-Left" />
+
+                <TextView
+                    android:id="@+id/chipCornerBottomRight"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Bottom-Right" />
+
+                <TextView
+                    android:id="@+id/chipCornerBottomLeft"
+                    style="@style/TvOptionChip"
+                    android:text="Bottom-Left" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Overlay Background Opacity -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Overlay Background Opacity" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipOpacity0"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="0%" />
+
+                <TextView
+                    android:id="@+id/chipOpacity30"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="30%" />
+
+                <TextView
+                    android:id="@+id/chipOpacity60"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="60%" />
+
+                <TextView
+                    android:id="@+id/chipOpacity80"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="80%" />
+
+                <TextView
+                    android:id="@+id/chipOpacity100"
+                    style="@style/TvOptionChip"
+                    android:text="100%" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Widget Scale -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Widget Scale" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipScaleSmall"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Small (80%)" />
+
+                <TextView
+                    android:id="@+id/chipScaleMedium"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Medium (100%)" />
+
+                <TextView
+                    android:id="@+id/chipScaleLarge"
+                    style="@style/TvOptionChip"
+                    android:text="Large (125%)" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Update Speed -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Update Speed" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipSpeed1s"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Fast (0.5s)" />
+
+                <TextView
+                    android:id="@+id/chipSpeed3s"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Balanced (1s)" />
+
+                <TextView
+                    android:id="@+id/chipSpeed10s"
+                    style="@style/TvOptionChip"
+                    android:text="Calm (3s)" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Always-On Screen Awake -->
+        <LinearLayout
+            android:id="@+id/rowKeepScreenOn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tv_row_selector"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Always-On Display (Keep Screen Awake)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Prevent TV / phone screen sleep &amp; screensaver while ticker is active"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvKeepScreenOnStatus"
+                android:layout_width="68dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="OFF"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- AOD Brightness -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Always-On Display Brightness" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipAodBrightness15"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="15%" />
+
+                <TextView
+                    android:id="@+id/chipAodBrightness40"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="40%" />
+
+                <TextView
+                    android:id="@+id/chipAodBrightness70"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="70%" />
+
+                <TextView
+                    android:id="@+id/chipAodBrightness100"
+                    style="@style/TvOptionChip"
+                    android:text="100%" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- AOD Clock & Date -->
+        <LinearLayout
+            android:id="@+id/rowAodClock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tv_row_selector"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Show Clock &amp; Date in Always-On Display"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Display time and date above BTC in full-screen AOD mode"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvAodClockStatus"
+                android:layout_width="68dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="ON"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- OLED Burn-In Shift -->
+        <LinearLayout
+            android:id="@+id/rowBurnInShift"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_tv_row_selector"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="12dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="OLED Burn-In Pixel Shift"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Periodically shift overlay and Always-On Display pixels"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvBurnInShiftStatus"
+                android:layout_width="68dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:text="ON"
+                android:textSize="12.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>
