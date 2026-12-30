@@ -54,6 +54,9 @@ class PriceRepository(context: Context) {
     private var enabledOptions: List<OptionItem> = emptyList()
 
     @Volatile
+    private var usdInrRate: Double = TickerSettings.DEFAULT_USD_INR_RATE
+
+    @Volatile
     private var activeWebSocket: WebSocket? = null
 
     @Volatile
@@ -143,6 +146,7 @@ class PriceRepository(context: Context) {
 
     fun start(initialSettings: TickerSettings) {
         enabledOptions = initialSettings.watchlist.filter { it.enabled }
+        usdInrRate = initialSettings.usdInrRate
         if (isStarted) return
         isStarted = true
         isStandby = !powerManager.isInteractive
@@ -166,6 +170,7 @@ class PriceRepository(context: Context) {
         val prevSymbols = prevOptions.map { it.symbol }.toSet()
         val nextSymbols = newEnabled.map { it.symbol }.toSet()
         enabledOptions = newEnabled
+        usdInrRate = settings.usdInrRate
 
         val addedSymbols = nextSymbols - prevSymbols
         val removedSymbols = prevSymbols - nextSymbols
@@ -529,10 +534,11 @@ class PriceRepository(context: Context) {
         val candlesSnapshot = latestCandles.takeLast(35)
 
         val btcTick = if (btcPrice != null) {
-            val change30m = DeltaApiClient.computeChange30mPercent(candlesSnapshot, btcPrice, nowSec)
+            val change30m = DeltaApiClient.computeChange30m(candlesSnapshot, btcPrice, nowSec)
             PriceTick(
                 priceUsd = btcPrice,
-                change30mPercent = change30m,
+                change30mPercent = change30m?.percent,
+                change30mDiffUsd = change30m?.diffUsd,
                 feed = activeFeed,
                 timestampMs = nowMs
             )
@@ -540,20 +546,48 @@ class PriceRepository(context: Context) {
             null
         }
 
+        val currentUsdInr = usdInrRate
+        var hasAnyConfiguredInr = false
+        var totalInrSum = 0.0
+        var hasLiveConfiguredInr = false
+
         val optionQuotes = enabledOptions.map { item ->
             val buyingRate = latestOptionBuyingRates[item.symbol]
             val entry = item.entryPrice
-            // Exact option seller difference formula: entryPrice - buyingRate
+            val lots = item.lots
+            val isInrConfigured = item.hasInrPnlConfig()
+            if (isInrConfigured) {
+                hasAnyConfiguredInr = true
+            }
+
+            // Seller formula: unitDiff = entryPrice - buyingRate
             // Positive = profit for seller (green), Negative = loss for seller (red).
-            val diff = if (entry != null && buyingRate != null) {
+            val unitDiff = if (entry != null && buyingRate != null) {
                 entry - buyingRate
             } else {
                 null
             }
+
+            val pnlUsd: Double?
+            val pnlInr: Double?
+            if (unitDiff != null && isInrConfigured && lots != null) {
+                val positionUsd = unitDiff * lots.toDouble() * OptionItem.DELTA_BTC_LOT_SIZE
+                val positionInr = positionUsd * currentUsdInr
+                pnlUsd = positionUsd
+                pnlInr = positionInr
+                totalInrSum += positionInr
+                hasLiveConfiguredInr = true
+            } else {
+                pnlUsd = unitDiff
+                pnlInr = null
+            }
+
             OptionQuote(
                 item = item,
                 buyingRate = buyingRate,
-                diffAmount = diff,
+                diffAmount = unitDiff,
+                pnlUsd = pnlUsd,
+                pnlInr = pnlInr,
                 isFromBestAsk = optionHasBestAsk[item.symbol] == true,
                 timestampMs = nowMs
             )
@@ -564,7 +598,9 @@ class PriceRepository(context: Context) {
                 activeFeed = activeFeed,
                 latestTick = btcTick ?: it.latestTick,
                 candles = if (candlesSnapshot.isNotEmpty()) candlesSnapshot else it.candles,
-                optionQuotes = optionQuotes
+                optionQuotes = optionQuotes,
+                totalPnlInr = if (hasLiveConfiguredInr) totalInrSum else null,
+                hasConfiguredInrPnl = hasAnyConfiguredInr
             )
         }
     }

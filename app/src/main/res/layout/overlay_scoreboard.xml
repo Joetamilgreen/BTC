@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scoreboardRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Subtle 1dp top hairline divider -->
+    <View
+        android:id="@+id/scoreboardTopDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#33FFFFFF" />
+
+    <!-- Bottom Cricket Scoreboard Strip Content -->
+    <LinearLayout
+        android:id="@+id/scoreboardBar"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+        <!-- Pinned Bottom-Left: Total P&L in INR ONLY -->
+        <TextView
+            android:id="@+id/tvScoreboardTotalPnl"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp"
+            android:singleLine="true"
+            android:text="TOTAL P&amp;L: —"
+            android:textColor="#B0BEC5"
+            android:textSize="13.5sp"
+            android:textStyle="bold" />
+
+        <!-- Vertical divider separating Total P&L from options strip -->
+        <View
+            android:id="@+id/scoreboardTotalDivider"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="5dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="5dp"
+            android:background="#55FFFFFF" />
+
+        <!-- Horizontal scrolling strip for active BTC options -->
+        <HorizontalScrollView
+            android:id="@+id/scoreboardScrollView"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:fadingEdgeLength="16dp"
+            android:fillViewport="false"
+            android:overScrollMode="never"
+            android:requiresFadingEdge="horizontal"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/scoreboardOptionsRow"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+</LinearLayout>

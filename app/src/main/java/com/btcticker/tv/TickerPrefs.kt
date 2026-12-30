@@ -9,6 +9,38 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class OptionsDisplayMode(val key: String) {
+    BOTTOM_SCOREBOARD("bottom_scoreboard"),
+    TOP_STACK("top_stack");
+
+    companion object {
+        fun fromKey(key: String?): OptionsDisplayMode =
+            entries.firstOrNull { it.key == key } ?: BOTTOM_SCOREBOARD
+    }
+}
+
+enum class ScoreboardHeight(val key: String, val heightDp: Float, val textSp: Float) {
+    COMPACT("compact", 28f, 11.5f),
+    NORMAL("normal", 36f, 13.5f),
+    TALL("tall", 44f, 15.5f);
+
+    companion object {
+        fun fromKey(key: String?): ScoreboardHeight =
+            entries.firstOrNull { it.key == key } ?: NORMAL
+    }
+}
+
+enum class ScoreboardBgStyle(val key: String, val alphaByte: Int) {
+    TRANSPARENT("transparent", 0x00),
+    TRANSLUCENT("translucent", 0xCC),
+    SOLID_DARK("solid_dark", 0xEB);
+
+    companion object {
+        fun fromKey(key: String?): ScoreboardBgStyle =
+            entries.firstOrNull { it.key == key } ?: TRANSLUCENT
+    }
+}
+
 enum class CornerPosition(val key: String, val gravity: Int) {
     TOP_RIGHT("top_right", Gravity.TOP or Gravity.END),
     TOP_LEFT("top_left", Gravity.TOP or Gravity.START),
@@ -17,7 +49,7 @@ enum class CornerPosition(val key: String, val gravity: Int) {
 
     companion object {
         fun fromKey(key: String?): CornerPosition =
-            entries.firstOrNull { it.key == key } ?: TOP_RIGHT
+            entries.firstOrNull { it.key == key } ?: TOP_LEFT
     }
 }
 
@@ -85,7 +117,11 @@ data class TickerSettings(
     val aodShowClock: Boolean = true,
     val aodBrightnessPercent: Int = 40,
     val burnInProtection: Boolean = true,
-    val corner: CornerPosition = CornerPosition.TOP_RIGHT,
+    val optionsDisplayMode: OptionsDisplayMode = OptionsDisplayMode.BOTTOM_SCOREBOARD,
+    val scoreboardHeight: ScoreboardHeight = ScoreboardHeight.NORMAL,
+    val scoreboardBgStyle: ScoreboardBgStyle = ScoreboardBgStyle.TRANSLUCENT,
+    val usdInrRate: Double = DEFAULT_USD_INR_RATE,
+    val corner: CornerPosition = CornerPosition.TOP_LEFT,
     val scale: WidgetScale = WidgetScale.MEDIUM,
     val opacity: OpacityLevel = OpacityLevel.P80,
     val speed: UpdateSpeed = UpdateSpeed.REALTIME,
@@ -93,7 +129,12 @@ data class TickerSettings(
     val chartBgStyle: ChartBgStyle = ChartBgStyle.TRANSPARENT,
     val chartSize: ChartSize = ChartSize.MEDIUM,
     val watchlist: List<OptionItem> = emptyList()
-)
+) {
+    companion object {
+        /** Delta Exchange India standard settlement conversion rate (1 USD = ₹85). */
+        const val DEFAULT_USD_INR_RATE = 85.0
+    }
+}
 
 object TickerPrefs {
     private const val PREFS_NAME = "btc_tv_ticker_prefs"
@@ -103,6 +144,10 @@ object TickerPrefs {
     private const val KEY_AOD_SHOW_CLOCK = "aod_show_clock"
     private const val KEY_AOD_BRIGHTNESS = "aod_brightness_pct"
     private const val KEY_BURN_IN_PROTECTION = "burn_in_protection"
+    private const val KEY_OPTIONS_MODE = "options_display_mode"
+    private const val KEY_SCOREBOARD_HEIGHT = "scoreboard_height"
+    private const val KEY_SCOREBOARD_BG = "scoreboard_bg_style"
+    private const val KEY_USD_INR_RATE = "usd_inr_rate"
     private const val KEY_CORNER = "corner_position"
     private const val KEY_SCALE = "widget_scale"
     private const val KEY_OPACITY = "background_opacity"
@@ -123,7 +168,6 @@ object TickerPrefs {
         }
 
     private fun prefs(context: Context): SharedPreferences {
-        // Use device-protected storage so Direct Boot (LOCKED_BOOT_COMPLETED) reads safely.
         val storageContext = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             context.createDeviceProtectedStorageContext()
         } else {
@@ -134,6 +178,8 @@ object TickerPrefs {
 
     fun load(context: Context): TickerSettings {
         val p = prefs(context)
+        val rawRate = p.getFloat(KEY_USD_INR_RATE, TickerSettings.DEFAULT_USD_INR_RATE.toFloat()).toDouble()
+        val safeRate = if (rawRate.isFinite() && rawRate > 0.0) rawRate else TickerSettings.DEFAULT_USD_INR_RATE
         val loaded = TickerSettings(
             enabled = p.getBoolean(KEY_ENABLED, false),
             autoStart = p.getBoolean(KEY_AUTO_START, true),
@@ -141,7 +187,17 @@ object TickerPrefs {
             aodShowClock = p.getBoolean(KEY_AOD_SHOW_CLOCK, true),
             aodBrightnessPercent = p.getInt(KEY_AOD_BRIGHTNESS, 40),
             burnInProtection = p.getBoolean(KEY_BURN_IN_PROTECTION, true),
-            corner = CornerPosition.fromKey(p.getString(KEY_CORNER, CornerPosition.TOP_RIGHT.key)),
+            optionsDisplayMode = OptionsDisplayMode.fromKey(
+                p.getString(KEY_OPTIONS_MODE, OptionsDisplayMode.BOTTOM_SCOREBOARD.key)
+            ),
+            scoreboardHeight = ScoreboardHeight.fromKey(
+                p.getString(KEY_SCOREBOARD_HEIGHT, ScoreboardHeight.NORMAL.key)
+            ),
+            scoreboardBgStyle = ScoreboardBgStyle.fromKey(
+                p.getString(KEY_SCOREBOARD_BG, ScoreboardBgStyle.TRANSLUCENT.key)
+            ),
+            usdInrRate = safeRate,
+            corner = CornerPosition.fromKey(p.getString(KEY_CORNER, CornerPosition.TOP_LEFT.key)),
             scale = WidgetScale.fromKey(p.getString(KEY_SCALE, WidgetScale.MEDIUM.key)),
             opacity = OpacityLevel.fromPercent(p.getInt(KEY_OPACITY, OpacityLevel.P80.percent)),
             speed = UpdateSpeed.fromInterval(p.getLong(KEY_SPEED, UpdateSpeed.REALTIME.intervalMs)),
@@ -166,6 +222,10 @@ object TickerPrefs {
             .putBoolean(KEY_AOD_SHOW_CLOCK, updated.aodShowClock)
             .putInt(KEY_AOD_BRIGHTNESS, updated.aodBrightnessPercent)
             .putBoolean(KEY_BURN_IN_PROTECTION, updated.burnInProtection)
+            .putString(KEY_OPTIONS_MODE, updated.optionsDisplayMode.key)
+            .putString(KEY_SCOREBOARD_HEIGHT, updated.scoreboardHeight.key)
+            .putString(KEY_SCOREBOARD_BG, updated.scoreboardBgStyle.key)
+            .putFloat(KEY_USD_INR_RATE, updated.usdInrRate.toFloat())
             .putString(KEY_CORNER, updated.corner.key)
             .putString(KEY_SCALE, updated.scale.key)
             .putInt(KEY_OPACITY, updated.opacity.percent)

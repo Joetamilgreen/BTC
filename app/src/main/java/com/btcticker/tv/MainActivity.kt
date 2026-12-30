@@ -39,6 +39,7 @@ import java.util.UUID
 class MainActivity : AppCompatActivity() {
 
     private val priceFormat = DecimalFormat("$#,##0", DecimalFormatSymbols(Locale.US))
+    private val diffFormat = DecimalFormat("#,##0", DecimalFormatSymbols(Locale.US))
 
     @Volatile
     private var cachedExpiries: List<ExpiryChoice> = emptyList()
@@ -70,6 +71,24 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnAddOption: TextView
     private lateinit var tvWatchlistEmpty: TextView
     private lateinit var watchlistContainer: LinearLayout
+
+    private lateinit var chipModeBottomScoreboard: TextView
+    private lateinit var chipModeTopStack: TextView
+
+    private lateinit var chipSbHeightCompact: TextView
+    private lateinit var chipSbHeightNormal: TextView
+    private lateinit var chipSbHeightTall: TextView
+
+    private lateinit var chipSbBgTransparent: TextView
+    private lateinit var chipSbBgTranslucent: TextView
+    private lateinit var chipSbBgSolid: TextView
+
+    private lateinit var tvUsdInrTitle: TextView
+    private lateinit var chipInr84: TextView
+    private lateinit var chipInr85: TextView
+    private lateinit var chipInr86: TextView
+    private lateinit var chipInr87: TextView
+    private lateinit var chipInrCustom: TextView
 
     private lateinit var chipChartBgTransparent: TextView
     private lateinit var chipChartBgSemi: TextView
@@ -169,6 +188,24 @@ class MainActivity : AppCompatActivity() {
         tvWatchlistEmpty = findViewById(R.id.tvWatchlistEmpty)
         watchlistContainer = findViewById(R.id.watchlistContainer)
 
+        chipModeBottomScoreboard = findViewById(R.id.chipModeBottomScoreboard)
+        chipModeTopStack = findViewById(R.id.chipModeTopStack)
+
+        chipSbHeightCompact = findViewById(R.id.chipSbHeightCompact)
+        chipSbHeightNormal = findViewById(R.id.chipSbHeightNormal)
+        chipSbHeightTall = findViewById(R.id.chipSbHeightTall)
+
+        chipSbBgTransparent = findViewById(R.id.chipSbBgTransparent)
+        chipSbBgTranslucent = findViewById(R.id.chipSbBgTranslucent)
+        chipSbBgSolid = findViewById(R.id.chipSbBgSolid)
+
+        tvUsdInrTitle = findViewById(R.id.tvUsdInrTitle)
+        chipInr84 = findViewById(R.id.chipInr84)
+        chipInr85 = findViewById(R.id.chipInr85)
+        chipInr86 = findViewById(R.id.chipInr86)
+        chipInr87 = findViewById(R.id.chipInr87)
+        chipInrCustom = findViewById(R.id.chipInrCustom)
+
         chipChartBgTransparent = findViewById(R.id.chipChartBgTransparent)
         chipChartBgSemi = findViewById(R.id.chipChartBgSemi)
         chipChartBgSolid = findViewById(R.id.chipChartBgSolid)
@@ -259,6 +296,39 @@ class MainActivity : AppCompatActivity() {
             TickerPrefs.update(this) { it.copy(burnInProtection = !it.burnInProtection) }
         }
 
+        chipModeBottomScoreboard.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(optionsDisplayMode = OptionsDisplayMode.BOTTOM_SCOREBOARD) }
+        }
+        chipModeTopStack.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(optionsDisplayMode = OptionsDisplayMode.TOP_STACK) }
+        }
+
+        chipSbHeightCompact.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(scoreboardHeight = ScoreboardHeight.COMPACT) }
+        }
+        chipSbHeightNormal.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(scoreboardHeight = ScoreboardHeight.NORMAL) }
+        }
+        chipSbHeightTall.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(scoreboardHeight = ScoreboardHeight.TALL) }
+        }
+
+        chipSbBgTransparent.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(scoreboardBgStyle = ScoreboardBgStyle.TRANSPARENT) }
+        }
+        chipSbBgTranslucent.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(scoreboardBgStyle = ScoreboardBgStyle.TRANSLUCENT) }
+        }
+        chipSbBgSolid.setOnClickListener {
+            TickerPrefs.update(this) { it.copy(scoreboardBgStyle = ScoreboardBgStyle.SOLID_DARK) }
+        }
+
+        chipInr84.setOnClickListener { updateUsdInrRate(84.0) }
+        chipInr85.setOnClickListener { updateUsdInrRate(85.0) }
+        chipInr86.setOnClickListener { updateUsdInrRate(86.0) }
+        chipInr87.setOnClickListener { updateUsdInrRate(87.0) }
+        chipInrCustom.setOnClickListener { showCustomUsdInrDialog() }
+
         chipChartBgTransparent.setOnClickListener { updateChartBg(ChartBgStyle.TRANSPARENT) }
         chipChartBgSemi.setOnClickListener { updateChartBg(ChartBgStyle.SEMI_DARK) }
         chipChartBgSolid.setOnClickListener { updateChartBg(ChartBgStyle.SOLID_DARK) }
@@ -324,6 +394,25 @@ class MainActivity : AppCompatActivity() {
         applyTogglePill(tvKeepScreenOnStatus, settings.keepScreenOn)
         applyTogglePill(tvAodClockStatus, settings.aodShowClock)
         applyTogglePill(tvBurnInShiftStatus, settings.burnInProtection)
+
+        chipModeBottomScoreboard.isSelected = settings.optionsDisplayMode == OptionsDisplayMode.BOTTOM_SCOREBOARD
+        chipModeTopStack.isSelected = settings.optionsDisplayMode == OptionsDisplayMode.TOP_STACK
+
+        chipSbHeightCompact.isSelected = settings.scoreboardHeight == ScoreboardHeight.COMPACT
+        chipSbHeightNormal.isSelected = settings.scoreboardHeight == ScoreboardHeight.NORMAL
+        chipSbHeightTall.isSelected = settings.scoreboardHeight == ScoreboardHeight.TALL
+
+        chipSbBgTransparent.isSelected = settings.scoreboardBgStyle == ScoreboardBgStyle.TRANSPARENT
+        chipSbBgTranslucent.isSelected = settings.scoreboardBgStyle == ScoreboardBgStyle.TRANSLUCENT
+        chipSbBgSolid.isSelected = settings.scoreboardBgStyle == ScoreboardBgStyle.SOLID_DARK
+
+        val rate = settings.usdInrRate
+        tvUsdInrTitle.text = "USD / INR Rate (for Total ₹ P&L): ₹${formatEditableDouble(rate)}"
+        chipInr84.isSelected = rate == 84.0
+        chipInr85.isSelected = rate == 85.0
+        chipInr86.isSelected = rate == 86.0
+        chipInr87.isSelected = rate == 87.0
+        chipInrCustom.isSelected = rate !in listOf(84.0, 85.0, 86.0, 87.0)
 
         chipChartBgTransparent.isSelected = settings.chartBgStyle == ChartBgStyle.TRANSPARENT
         chipChartBgSemi.isSelected = settings.chartBgStyle == ChartBgStyle.SEMI_DARK
@@ -514,6 +603,7 @@ class MainActivity : AppCompatActivity() {
         val btnTypeCall = dialogView.findViewById<TextView>(R.id.btnTypeCall)
         val btnTypePut = dialogView.findViewById<TextView>(R.id.btnTypePut)
         val etEntryPrice = dialogView.findViewById<EditText>(R.id.etEntryPrice)
+        val etLots = dialogView.findViewById<EditText>(R.id.etLots)
         val tvValidationError = dialogView.findViewById<TextView>(R.id.tvValidationError)
         val btnDialogCancel = dialogView.findViewById<TextView>(R.id.btnDialogCancel)
         val btnDialogSave = dialogView.findViewById<TextView>(R.id.btnDialogSave)
@@ -530,6 +620,9 @@ class MainActivity : AppCompatActivity() {
             etExpiryDdmmyy.setText(editingItem.expiry)
             editingItem.entryPrice?.let { entry ->
                 etEntryPrice.setText(formatEditableDouble(entry))
+            }
+            editingItem.lots?.let { lots ->
+                etLots.setText(lots.toString())
             }
         }
 
@@ -551,6 +644,7 @@ class MainActivity : AppCompatActivity() {
         etStrike.addTextChangedListener(watcher)
         etExpiryDdmmyy.addTextChangedListener(watcher)
         etEntryPrice.addTextChangedListener(watcher)
+        etLots.addTextChangedListener(watcher)
 
         btnTypeCall.setOnClickListener {
             selectedType = OptionType.CALL
@@ -642,6 +736,20 @@ class MainActivity : AppCompatActivity() {
                 v
             }
 
+            val rawLots = etLots.text.toString().trim()
+            val parsedLots: Int? = if (rawLots.isEmpty()) {
+                null
+            } else {
+                val lv = rawLots.toIntOrNull()
+                if (lv == null || lv <= 0) {
+                    tvValidationError.text = "Enter a valid whole number of Lots (e.g. 10) or leave blank."
+                    tvValidationError.visibility = View.VISIBLE
+                    etLots.requestFocus()
+                    return@setOnClickListener
+                }
+                lv
+            }
+
             if (strike == null || strike <= 0L) {
                 tvValidationError.text = "Enter a valid numeric strike price (e.g. 98000)."
                 tvValidationError.visibility = View.VISIBLE
@@ -664,7 +772,8 @@ class MainActivity : AppCompatActivity() {
                     expiry = expiry,
                     type = selectedType.prefix,
                     symbol = symbol,
-                    entryPrice = parsedEntry
+                    entryPrice = parsedEntry,
+                    lots = parsedLots
                 )
                 TickerPrefs.updateOption(this@MainActivity, editingItem.id, updated)
                 Toast.makeText(
@@ -696,7 +805,8 @@ class MainActivity : AppCompatActivity() {
                                 expiry = expiry,
                                 type = selectedType.prefix,
                                 symbol = symbol,
-                                entryPrice = parsedEntry
+                                entryPrice = parsedEntry,
+                                lots = parsedLots
                             )
                             TickerPrefs.updateOption(this@MainActivity, editingItem.id, updated)
                             Toast.makeText(
@@ -712,6 +822,7 @@ class MainActivity : AppCompatActivity() {
                                 type = selectedType.prefix,
                                 symbol = symbol,
                                 entryPrice = parsedEntry,
+                                lots = parsedLots,
                                 enabled = true
                             )
                             TickerPrefs.addOrEnableOption(this@MainActivity, item)
@@ -769,10 +880,23 @@ class MainActivity : AppCompatActivity() {
         if (tick == null) {
             tvLivePreview.text = "BTC $--,---"
         } else {
-            val pctText = tick.change30mPercent?.let {
-                if (it >= 0) String.format(Locale.US, "  ▲ +%.2f%% (30m)", it)
-                else String.format(Locale.US, "  ▼ %.2f%% (30m)", it)
-            } ?: "  — (30m)"
+            val pct = tick.change30mPercent
+            val diffUsd = tick.change30mDiffUsd
+            val pctText = when {
+                pct == null || diffUsd == null -> "  —"
+                diffUsd >= 0.0 -> String.format(
+                    Locale.US,
+                    "  ▲ +%.2f%% (+$%s)",
+                    kotlin.math.abs(pct),
+                    diffFormat.format(kotlin.math.abs(diffUsd))
+                )
+                else -> String.format(
+                    Locale.US,
+                    "  ▼ -%.2f%% (-$%s)",
+                    kotlin.math.abs(pct),
+                    diffFormat.format(kotlin.math.abs(diffUsd))
+                )
+            }
             tvLivePreview.text = "BTC ${priceFormat.format(tick.priceUsd)}$pctText"
         }
     }
@@ -810,6 +934,34 @@ class MainActivity : AppCompatActivity() {
         } else {
             btnNotificationPermission.visibility = View.GONE
         }
+    }
+
+    private fun updateUsdInrRate(rate: Double) {
+        TickerPrefs.update(this) { it.copy(usdInrRate = rate) }
+    }
+
+    private fun showCustomUsdInrDialog() {
+        val input = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setSingleLine(true)
+            hint = "e.g. 85.0"
+            setText(formatEditableDouble(TickerPrefs.load(this@MainActivity).usdInrRate))
+            setTextColor(Color.WHITE)
+            setHintTextColor(0xFF6B7280.toInt())
+        }
+        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            .setTitle("Custom USD / INR Rate")
+            .setView(input)
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Save") { _, _ ->
+                val v = input.text.toString().trim().toDoubleOrNull()
+                if (v != null && v.isFinite() && v > 0.0) {
+                    updateUsdInrRate(v)
+                } else {
+                    Toast.makeText(this, "Enter a valid positive rate (e.g. 85.0)", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .show()
     }
 
     private fun updateChartBg(style: ChartBgStyle) {

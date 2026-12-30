@@ -32,6 +32,7 @@ import kotlin.random.Random
 class AlwaysOnActivity : AppCompatActivity() {
 
     private val priceFormat = DecimalFormat("$#,##0", DecimalFormatSymbols(Locale.US))
+    private val diffFormat = DecimalFormat("#,##0", DecimalFormatSymbols(Locale.US))
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val dateFormat = SimpleDateFormat("EEE, MMM d", Locale.getDefault())
 
@@ -180,20 +181,31 @@ class AlwaysOnActivity : AppCompatActivity() {
         }
 
         val pct = tick.change30mPercent
+        val diffUsd = tick.change30mDiffUsd
         val radius = 10f * resources.displayMetrics.density
         when {
-            pct == null -> {
-                tvAodChange.text = "— (30m)"
+            pct == null || diffUsd == null -> {
+                tvAodChange.text = "—"
                 tvAodChange.setTextColor(COLOR_NEUTRAL_FG)
                 tvAodChange.background = badgeBg(COLOR_NEUTRAL_BG, radius)
             }
-            pct >= 0.0 -> {
-                tvAodChange.text = String.format(Locale.US, "▲ +%.2f%% (30m)", pct)
+            diffUsd >= 0.0 -> {
+                tvAodChange.text = String.format(
+                    Locale.US,
+                    "▲ +%.2f%% (+$%s)",
+                    kotlin.math.abs(pct),
+                    diffFormat.format(kotlin.math.abs(diffUsd))
+                )
                 tvAodChange.setTextColor(COLOR_POS_FG)
                 tvAodChange.background = badgeBg(COLOR_POS_BG, radius)
             }
             else -> {
-                tvAodChange.text = String.format(Locale.US, "▼ %.2f%% (30m)", pct)
+                tvAodChange.text = String.format(
+                    Locale.US,
+                    "▼ -%.2f%% (-$%s)",
+                    kotlin.math.abs(pct),
+                    diffFormat.format(kotlin.math.abs(diffUsd))
+                )
                 tvAodChange.setTextColor(COLOR_NEG_FG)
                 tvAodChange.background = badgeBg(COLOR_NEG_BG, radius)
             }

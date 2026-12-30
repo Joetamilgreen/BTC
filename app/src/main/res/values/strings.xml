@@ -4,7 +4,7 @@
     <string name="app_subtitle">Delta Exchange India BTC &amp; Options Overlay</string>
     <string name="pair_label">BTCUSD</string>
     <string name="price_placeholder">$--,---</string>
-    <string name="change_placeholder">— (30m)</string>
+    <string name="change_placeholder">—</string>
     <string name="notif_channel_name">BTC Ticker Overlay</string>
     <string name="notif_channel_desc">Keeps the floating Delta Exchange BTC &amp; Options overlay active above TV apps</string>
     <string name="notif_title">BTC &amp; Options Ticker Active</string>

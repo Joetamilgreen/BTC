@@ -301,11 +301,11 @@ object DeltaApiClient {
         }.getOrDefault(emptyList())
     }
 
-    internal fun computeChange30mPercent(
+    internal fun computeChange30m(
         candlesAscending: List<Candle>,
         currentPrice: Double,
         nowSec: Long = System.currentTimeMillis() / 1000L
-    ): Double? {
+    ): Change30m? {
         if (candlesAscending.isEmpty() || !currentPrice.isFinite() || currentPrice <= 0.0) {
             return null
         }
@@ -318,8 +318,16 @@ object DeltaApiClient {
             closest.close
         }
         if (refPrice <= 0.0 || !refPrice.isFinite()) return null
-        return ((currentPrice - refPrice) / refPrice) * 100.0
+        val diff30m = currentPrice - refPrice
+        val pct30m = (diff30m / refPrice) * 100.0
+        return Change30m(percent = pct30m, diffUsd = diff30m)
     }
+
+    internal fun computeChange30mPercent(
+        candlesAscending: List<Candle>,
+        currentPrice: Double,
+        nowSec: Long = System.currentTimeMillis() / 1000L
+    ): Double? = computeChange30m(candlesAscending, currentPrice, nowSec)?.percent
 
     internal fun mergeCandleUpdate(
         candlesAscending: List<Candle>,

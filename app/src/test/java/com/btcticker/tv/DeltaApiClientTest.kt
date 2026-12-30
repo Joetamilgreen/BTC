@@ -122,19 +122,21 @@ class DeltaApiClientTest {
             Candle(now - 30 * 60, 49_950.0, 50_050.0, 49_900.0, 50_000.0),
             Candle(now - 1 * 60, 50_200.0, 50_300.0, 50_150.0, 50_250.0)
         )
-        val pct = DeltaApiClient.computeChange30mPercent(candles, 50_500.0, now)
-        assertNotNull(pct)
-        assertEquals(1.0, pct!!, 0.0001)
+        val change = DeltaApiClient.computeChange30m(candles, 50_500.0, now)
+        assertNotNull(change)
+        assertEquals(1.0, change!!.percent, 0.0001)
+        assertEquals(500.0, change.diffUsd, 0.0001)
 
         val shortHistory = listOf(Candle(now - 10 * 60, 100.0, 110.0, 95.0, 105.0))
-        val shortPct = DeltaApiClient.computeChange30mPercent(shortHistory, 115.0, now)
-        assertEquals(15.0, shortPct!!, 0.0001)
+        val shortChange = DeltaApiClient.computeChange30m(shortHistory, 115.0, now)
+        assertEquals(15.0, shortChange!!.percent, 0.0001)
+        assertEquals(15.0, shortChange.diffUsd, 0.0001)
 
-        assertNull(DeltaApiClient.computeChange30mPercent(emptyList(), 100.0, now))
+        assertNull(DeltaApiClient.computeChange30m(emptyList(), 100.0, now))
     }
 
     @Test
-    fun optionItemRoundTripSupportsEntryPriceAndLegacyJson() {
+    fun optionItemRoundTripSupportsEntryPriceLotsAndLegacyJson() {
         val item = OptionItem(
             id = "opt-1",
             strike = 98000L,
@@ -142,22 +144,31 @@ class DeltaApiClientTest {
             type = "C",
             symbol = "C-BTC-98000-291226",
             entryPrice = 450.5,
+            lots = 100,
             enabled = true
         )
         val restored = OptionItem.deserializeList(OptionItem.serializeList(listOf(item))).single()
         assertEquals("opt-1", restored.id)
         assertEquals(450.5, restored.entryPrice!!, 0.0001)
+        assertEquals(100, restored.lots)
+        assertTrue(restored.hasInrPnlConfig())
         assertTrue(restored.displayRowTitle().contains("Entry: $450.5"))
+        assertTrue(restored.displayRowTitle().contains("100 lots"))
 
-        // Legacy JSON missing id and entryPrice still loads cleanly
+        // Legacy JSON missing id, entryPrice and lots still loads cleanly
         val legacyJson = """[{"symbol":"P-BTC-90000-291226","strike":90000,"expiry":"291226","type":"P","enabled":true}]"""
         val legacy = OptionItem.deserializeList(legacyJson).single()
         assertEquals("P-BTC-90000-291226", legacy.id)
         assertNull(legacy.entryPrice)
+        assertNull(legacy.lots)
+        assertFalse(legacy.hasInrPnlConfig())
 
-        // Exact seller diff formula: entryPrice - buyingRate
-        assertEquals(50.5, restored.entryPrice!! - 400.0, 0.0001)   // Profit (+50.5 -> Green)
-        assertEquals(-29.5, restored.entryPrice!! - 480.0, 0.0001)  // Loss (-29.5 -> Red)
+        // Exact seller diff formula: (entryPrice - buyingRate) * lots * 0.001 * usdInrRate
+        val unitProfit = restored.entryPrice!! - 400.5 // +$50.0 per BTC
+        val posUsd = unitProfit * restored.lots!! * OptionItem.DELTA_BTC_LOT_SIZE // +$5.00
+        val posInr = posUsd * 85.0 // +₹425
+        assertEquals(5.0, posUsd, 0.0001)
+        assertEquals(425.0, posInr, 0.0001)
     }
 
     @Test

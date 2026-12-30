@@ -353,7 +353,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Track live Buying Rate (best_ask) and seller Entry Price diff"
+                        android:text="Track live Buying Rate (best_ask), Entry Price, Lots, USD P&amp;L &amp; Total ₹ P&amp;L"
                         android:textColor="@color/text_secondary"
                         android:textSize="11.5sp" />
                 </LinearLayout>
@@ -390,6 +390,137 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- Options Display Mode -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Options Display Mode" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipModeBottomScoreboard"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Bottom Scoreboard" />
+
+                <TextView
+                    android:id="@+id/chipModeTopStack"
+                    style="@style/TvOptionChip"
+                    android:text="Top Stack" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Bottom Scoreboard Height -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Scoreboard Height" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipSbHeightCompact"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Compact (28dp)" />
+
+                <TextView
+                    android:id="@+id/chipSbHeightNormal"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Normal (36dp)" />
+
+                <TextView
+                    android:id="@+id/chipSbHeightTall"
+                    style="@style/TvOptionChip"
+                    android:text="Tall (44dp)" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Bottom Scoreboard Background -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                style="@style/TvSettingGroupTitle"
+                android:text="Scoreboard Background" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipSbBgTransparent"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Full Transparent" />
+
+                <TextView
+                    android:id="@+id/chipSbBgTranslucent"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="Translucent Dark" />
+
+                <TextView
+                    android:id="@+id/chipSbBgSolid"
+                    style="@style/TvOptionChip"
+                    android:text="Solid Dark" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- USD/INR Conversion Rate for Total ₹ P&L -->
+        <LinearLayout style="@style/TvSettingGroupCard">
+
+            <TextView
+                android:id="@+id/tvUsdInrTitle"
+                style="@style/TvSettingGroupTitle"
+                android:text="USD / INR Rate (for Total ₹ P&amp;L): ₹85" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipInr84"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="₹84" />
+
+                <TextView
+                    android:id="@+id/chipInr85"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="₹85" />
+
+                <TextView
+                    android:id="@+id/chipInr86"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="₹86" />
+
+                <TextView
+                    android:id="@+id/chipInr87"
+                    style="@style/TvOptionChip"
+                    android:layout_marginEnd="8dp"
+                    android:text="₹87" />
+
+                <TextView
+                    android:id="@+id/chipInrCustom"
+                    style="@style/TvOptionChip"
+                    android:text="Custom" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Show 1m Candle Chart -->

@@ -45,6 +45,11 @@ data class Candle(
     val close: Double
 )
 
+data class Change30m(
+    val percent: Double,
+    val diffUsd: Double
+)
+
 data class ExpiryChoice(
     val ddmmyy: String,
     val displayLabel: String
@@ -57,6 +62,7 @@ data class OptionItem(
     val type: String,
     val symbol: String,
     val entryPrice: Double? = null,
+    val lots: Int? = null,
     val enabled: Boolean = true
 ) {
     val optionType: OptionType
@@ -64,18 +70,28 @@ data class OptionItem(
 
     fun shortExpiry(): String = formatDdmmyyShort(expiry)
 
+    fun compactExpiry(): String = formatDdmmyyCompact(expiry)
+
+    fun hasInrPnlConfig(): Boolean =
+        entryPrice != null && entryPrice.isFinite() && lots != null && lots > 0
+
     fun displayRowTitle(): String {
         val base = "$strike ${optionType.shortLabel} • ${formatDdmmyyWithYear(expiry)}"
-        val entry = entryPrice
-        return if (entry != null && entry.isFinite()) {
-            "$base • Entry: ${formatEntryUsd(entry)}"
+        val entryPart = if (entryPrice != null && entryPrice.isFinite()) {
+            "Entry: ${formatEntryUsd(entryPrice)}"
         } else {
-            "$base • Entry: —"
+            "Entry: —"
         }
+        val lotsPart = if (lots != null && lots > 0) {
+            "$lots lots"
+        } else {
+            "Lots: —"
+        }
+        return "$base • $entryPart • $lotsPart"
     }
 
     fun overlayLabel(showExpiry: Boolean): String =
-        if (showExpiry) "$strike ${optionType.shortLabel} ${shortExpiry()}"
+        if (showExpiry) "$strike ${optionType.shortLabel} ${compactExpiry()}"
         else "$strike ${optionType.shortLabel}"
 
     fun toJson(): JSONObject = JSONObject().apply {
@@ -89,10 +105,18 @@ data class OptionItem(
         } else {
             put("entryPrice", JSONObject.NULL)
         }
+        if (lots != null && lots > 0) {
+            put("lots", lots)
+        } else {
+            put("lots", JSONObject.NULL)
+        }
         put("enabled", enabled)
     }
 
     companion object {
+        /** Delta Exchange India BTC option contract size: 1 lot = 0.001 BTC. */
+        const val DELTA_BTC_LOT_SIZE = 0.001
+
         private val entryWholeFmt = DecimalFormat("$#,##0.0", DecimalFormatSymbols(Locale.US))
         private val entrySmallFmt = DecimalFormat("$0.00", DecimalFormatSymbols(Locale.US))
 
@@ -117,6 +141,12 @@ data class OptionItem(
             } else {
                 null
             }
+            val lots = if (obj.has("lots") && !obj.isNull("lots")) {
+                val raw = obj.optString("lots", "").trim()
+                raw.toIntOrNull()?.takeIf { it > 0 }
+            } else {
+                null
+            }
             val enabled = obj.optBoolean("enabled", true)
             return OptionItem(
                 id = id,
@@ -125,6 +155,7 @@ data class OptionItem(
                 type = optType.prefix,
                 symbol = symbol,
                 entryPrice = entryPrice,
+                lots = lots,
                 enabled = enabled
             )
         }
@@ -157,6 +188,15 @@ data class OptionItem(
             }.getOrDefault(ddmmyy)
         }
 
+        fun formatDdmmyyCompact(ddmmyy: String): String {
+            return runCatching {
+                val inFmt = SimpleDateFormat("ddMMyy", Locale.US).apply { isLenient = false }
+                val outFmt = SimpleDateFormat("dMMM", Locale.US)
+                val date = inFmt.parse(ddmmyy) ?: return ddmmyy
+                outFmt.format(date)
+            }.getOrDefault(ddmmyy)
+        }
+
         fun formatDdmmyyWithYear(ddmmyy: String): String {
             return runCatching {
                 val inFmt = SimpleDateFormat("ddMMyy", Locale.US).apply { isLenient = false }
@@ -172,6 +212,8 @@ data class OptionQuote(
     val item: OptionItem,
     val buyingRate: Double?,
     val diffAmount: Double?,
+    val pnlUsd: Double?,
+    val pnlInr: Double?,
     val isFromBestAsk: Boolean,
     val timestampMs: Long
 )
@@ -179,6 +221,7 @@ data class OptionQuote(
 data class PriceTick(
     val priceUsd: Double,
     val change30mPercent: Double?,
+    val change30mDiffUsd: Double?,
     val feed: ActiveFeed,
     val timestampMs: Long
 )
@@ -189,13 +232,13 @@ data class TickerStatus(
     val latestTick: PriceTick? = null,
     val candles: List<Candle> = emptyList(),
     val optionQuotes: List<OptionQuote> = emptyList(),
+    val totalPnlInr: Double? = null,
+    val hasConfiguredInrPnl: Boolean = false,
     val isOverlayVisible: Boolean = false
 )
 
 /**
- * Thread-safe market snapshot holder for the zero-jank UI coalescer.
- * Writers on Dispatchers.IO publish snapshots and flip [overlayDirty];
- * OverlayController's main-thread loop reads only when dirty.
+ * Thread-safe market snapshot holder for the zero-jank dual-window UI coalescer.
  */
 object TickerRuntimeState {
     private val _status = MutableStateFlow(TickerStatus())
