@@ -1,0 +1,25 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+*/build/
+captures/
+.cxx/
+
+# Local SDK path
+local.properties
+
+# Local signing overrides & temp files
+keystore/
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.idsig
+release-notes.md
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
