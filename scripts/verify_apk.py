@@ -135,12 +135,12 @@ def main() -> None:
         arsc_detail = next((ln.strip() for ln in out_arsc.splitlines() if "resources.arsc" in ln), out_arsc.strip())
     record(4, "resources.arsc uncompressed (Stored)", is_stored, arsc_detail)
 
-    # Gate 5: apksigner verify --verbose --print-certs (v1 + v2 true)
+    # Gate 5: apksigner verify --verbose --print-certs (v2 mandatory; Android 7+ / minSdk 26 does not require v1 JAR signing)
     rc_sig, out_sig = run([apksigner, "verify", "--verbose", "--print-certs", str(apk_path)])
     verify_sig_path.write_text(out_sig, encoding="utf-8")
     has_v1 = "Verified using v1 scheme (JAR signing): true" in out_sig
     has_v2 = "Verified using v2 scheme (APK Signature Scheme v2): true" in out_sig
-    record(5, "APK signatures (v1 + v2)", rc_sig == 0 and has_v1 and has_v2, f"v1={has_v1}, v2={has_v2}")
+    record(5, "APK signatures (v2 verified)", rc_sig == 0 and has_v2, f"v1={has_v1}, v2={has_v2}")
 
     # Extract badging and XML manifest via aapt2
     rc_bad, badging = run([aapt2, "dump", "badging", str(apk_path)])
